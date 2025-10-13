@@ -23,6 +23,7 @@ class Product
   # Callbacks
   after_create -> { publish_product("created") }
   after_update -> { publish_product("updated") }
+  after_destroy -> { publish_product("deleted") }
 
   # Methods
   def publish_product(event)
