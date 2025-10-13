@@ -1,7 +1,6 @@
 class Product
   include Mongoid::Document
   include Mongoid::Timestamps
-
   # Fields
   field :url, type: String
   field :price, type: Float
