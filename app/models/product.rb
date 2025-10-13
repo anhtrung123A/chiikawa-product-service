@@ -3,7 +3,6 @@ class Product
   include Mongoid::Timestamps
 
   field :url, type: String
-  field :product_id, type: String
   field :price, type: Float
   field :name, type: String
   field :description, type: String
@@ -18,21 +17,10 @@ class Product
   # Indexes
   index({ "characters.slug": 1 })
   index({ "categories.slug": 1 })
-  index({ product_id: 1 }, unique: true)
 
-  # ✅ This works out of the box
-  after_create :publish_product
+  after_create -> { publish_product("created") }
 
-  def publish_product
-    payload = {
-      id: product_id,
-      price: price,
-      name: name,
-      images: [images&.first].compact, # keep only the first image
-      categories: categories.map { |c| { name: c.name, slug: c.slug } },
-      characters: characters.map { |ch| { name: ch.name, slug: ch.slug } }
-  }.to_json
-
-    puts payload 
+  def publish_product(event)
+    ProductPublisher.publish_product_event(self, event)
   end
 end

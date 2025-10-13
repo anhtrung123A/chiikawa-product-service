@@ -53,7 +53,7 @@ class Api::V1::ProductsController < ApplicationController
       ).to_h
 
       # Find or create product by id
-      product = Product.find_or_initialize_by(product_id: safe_p["id"])
+      product = Product.find_or_initialize_by(id: safe_p["id"])
 
       # Update all attributes safely
       product.update!(
@@ -93,7 +93,6 @@ class Api::V1::ProductsController < ApplicationController
 
     render json: products
   end
-  
   private
 
   def set_product
@@ -104,7 +103,7 @@ class Api::V1::ProductsController < ApplicationController
 
   def product_params
     params.require(:product).permit(
-      :url, :product_id, :price, :name, :description, :vendor,
+      :url, :id, :price, :name, :description, :vendor,
       variants: [:id, :name, :img],
       images: [],
       categories: [:name, :slug],
