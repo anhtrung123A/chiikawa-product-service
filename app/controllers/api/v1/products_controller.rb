@@ -1,5 +1,5 @@
 class Api::V1::ProductsController < ApplicationController
-  before_action :set_product, only: [:show, :update, :destroy]
+  before_action :set_product, only: [ :show, :update, :destroy ]
 
   # GET /products
   def index
@@ -45,11 +45,11 @@ class Api::V1::ProductsController < ApplicationController
     products.each do |p|
       # Convert ActionController::Parameters → Hash
       safe_p = p.permit(
-        :url, :id, :price, :name, :description, :vendor,
-        variants: [:id, :name, :img],
+        :id, :price, :name, :description, :vendor, :status,
+        variants: [ :id, :name, :img ],
         images: [],
-        categories: [:name, :slug],
-        characters: [:name, :slug]
+        categories: [ :name, :slug ],
+        characters: [ :name, :slug ]
       ).to_h
 
       # Find or create product by id
@@ -57,10 +57,10 @@ class Api::V1::ProductsController < ApplicationController
 
       # Update all attributes safely
       product.update!(
-        url: safe_p["url"],
         variants: safe_p["variants"],
         price: safe_p["price"],
         name: safe_p["name"],
+        status: safe_p["status"],
         description: safe_p["description"],
         images: safe_p["images"],
         categories: safe_p["categories"],
@@ -71,7 +71,7 @@ class Api::V1::ProductsController < ApplicationController
       created << product
     end
 
-    render json: { imported: created.count, products: created }, status: :ok
+    render json: { imported: created.count }, status: :ok
   end
 
   def search
@@ -104,10 +104,10 @@ class Api::V1::ProductsController < ApplicationController
   def product_params
     params.require(:product).permit(
       :url, :id, :price, :name, :description, :vendor, :status,
-      variants: [:id, :name, :img],
+      variants: [ :id, :name, :img ],
       images: [],
-      categories: [:name, :slug],
-      characters: [:name, :slug]
+      categories: [ :name, :slug ],
+      characters: [ :name, :slug ]
     )
   end
 end
