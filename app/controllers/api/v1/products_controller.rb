@@ -103,7 +103,7 @@ class Api::V1::ProductsController < ApplicationController
 
   def product_params
     params.require(:product).permit(
-      :url, :id, :price, :name, :description, :vendor,
+      :url, :id, :price, :name, :description, :vendor, :status,
       variants: [:id, :name, :img],
       images: [],
       categories: [:name, :slug],

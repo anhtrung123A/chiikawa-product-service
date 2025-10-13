@@ -10,6 +10,8 @@ class ProductPublisher
         images: [product.images&.first].compact, # keep only the first image
         categories: product.categories.map { |c| { name: c.name, slug: c.slug } },
         characters: product.characters.map { |ch| { name: ch.name, slug: ch.slug }},
+        status: product.status,
+        created_at: product.created_at,
         event: event
     }.to_json    
     exchange.publish(payload)
