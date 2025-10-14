@@ -77,6 +77,8 @@ class Api::V1::ProductsController < ApplicationController
   def search
     slug = params[:slug]
     name = params[:name]
+    page = params[:page] || 1
+    per_page = params[:per_page] || 24
 
     products = Product.all
 
@@ -91,8 +93,16 @@ class Api::V1::ProductsController < ApplicationController
       products = products.where(name: /#{Regexp.escape(name)}/i)
     end
 
-    render json: products
+    products = products.page(page).per(per_page)
+
+    render json: {
+      page: products.current_page,
+      total: products.total_count,
+      limit: per_page,
+      results: products
+    }
   end
+
   private
 
   def set_product
@@ -103,7 +113,7 @@ class Api::V1::ProductsController < ApplicationController
 
   def product_params
     params.require(:product).permit(
-      :url, :id, :price, :name, :description, :vendor, :status,
+      :id, :price, :name, :description, :vendor, :status,
       variants: [ :id, :name, :img ],
       images: [],
       categories: [ :name, :slug ],
