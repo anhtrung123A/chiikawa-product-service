@@ -9,7 +9,9 @@ class Api::V1::ProductsController < ApplicationController
 
   # GET /products/:id
   def show
-    render json: @product
+    render json: @product.as_json.merge(
+      recommendations: recommended_products(@product)
+    )
   end
 
   # POST /products
@@ -119,5 +121,27 @@ class Api::V1::ProductsController < ApplicationController
       categories: [ :name, :slug ],
       characters: [ :name, :slug ]
     )
+  end
+
+  def recommended_products(product, limit: 5)
+    # Collect slugs
+    character_slugs = product.characters.map { |c| c["slug"] }
+    category_slugs  = product.categories.map { |c| c["slug"] }
+
+    # Find products sharing at least one character or category, exclude current product
+    candidates = Product.or(
+      { "characters.slug" => { "$in" => character_slugs } },
+      { "categories.slug"  => { "$in" => category_slugs } }
+    ).where(:id.ne => product.id)
+
+    # Pick random `limit` products
+    candidates.to_a.sample(limit).map do |p|
+      {
+        id: p.id.to_s,
+        name: p.name,
+        price: p.price,
+        image: p.images&.first
+      }
+    end
   end
 end
